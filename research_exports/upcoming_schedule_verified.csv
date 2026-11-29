@@ -1,9 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401910046,2026-11-28T22:00Z,27,19,Washington Wizards,Orlando Magic,STATUS_SCHEDULED,ESPN scoreboard
-401910047,2026-11-28T23:00Z,30,17,Charlotte Hornets,Brooklyn Nets,STATUS_SCHEDULED,ESPN scoreboard
-401910048,2026-11-29T01:00Z,4,11,Chicago Bulls,Indiana Pacers,STATUS_SCHEDULED,ESPN scoreboard
-401910049,2026-11-29T01:00Z,15,25,Milwaukee Bucks,Oklahoma City Thunder,STATUS_SCHEDULED,ESPN scoreboard
-401910050,2026-11-29T01:30Z,10,20,Houston Rockets,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
 401910054,2026-11-29T20:30Z,5,14,Cleveland Cavaliers,Miami Heat,STATUS_SCHEDULED,ESPN scoreboard
 401910051,2026-11-29T21:00Z,29,13,Memphis Grizzlies,Los Angeles Lakers,STATUS_SCHEDULED,ESPN scoreboard
 401910052,2026-11-29T21:00Z,24,2,San Antonio Spurs,Boston Celtics,STATUS_SCHEDULED,ESPN scoreboard
@@ -45,3 +40,5 @@ game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,ev
 401910089,2026-12-04T03:00Z,22,26,Portland Trail Blazers,Utah Jazz,STATUS_SCHEDULED,ESPN scoreboard
 401909450,2026-12-05T00:00Z,1,20,Atlanta Hawks,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
 401909451,2026-12-05T02:30Z,6,24,Dallas Mavericks,San Antonio Spurs,STATUS_SCHEDULED,ESPN scoreboard
+401909452,2026-12-06T00:30Z,8,2,Detroit Pistons,Boston Celtics,STATUS_SCHEDULED,ESPN scoreboard
+401909453,2026-12-06T03:00Z,22,29,Portland Trail Blazers,Memphis Grizzlies,STATUS_SCHEDULED,ESPN scoreboard
