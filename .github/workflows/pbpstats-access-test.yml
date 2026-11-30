@@ -1,0 +1,127 @@
+name: NBA LOCKBOX PBP Stats Access Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-pbpstats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Test public PBP Stats endpoints
+        run: |
+          python3 - <<'PY'
+          import urllib.request
+          import urllib.parse
+          import urllib.error
+          import json
+          from pathlib import Path
+
+          base = "https://api.pbpstats.com"
+          common = {
+              "Season": "2026-27",
+              "SeasonType": "Regular Season"
+          }
+
+          tests = [
+              ("current_games", "/get-games/nba",
+               common, "results"),
+
+              ("historical_control", "/get-games/nba",
+               {"Season": "2024-25",
+                "SeasonType": "Regular Season"},
+               "results"),
+
+              ("player_totals", "/get-totals/nba",
+               dict(common, Type="Player"),
+               "multi_row_table_data"),
+
+              ("team_totals", "/get-totals/nba",
+               dict(common, Type="Team"),
+               "multi_row_table_data"),
+
+              ("lineup_totals", "/get-totals/nba",
+               dict(common, Type="Lineup",
+                    TeamId="1610612764"),
+               "multi_row_table_data"),
+
+              ("washington_possessions",
+               "/get-possessions/nba",
+               dict(common, TeamId="1610612764",
+                    OffDef="Defense", StartType="All"),
+               "possessions")
+          ]
+
+          out = Path("pbpstats_audit")
+          out.mkdir(exist_ok=True)
+          report = []
+
+          for name, path, params, key in tests:
+              url = base + path + "?" + urllib.parse.urlencode(params)
+              result = {"test": name, "url": url}
+
+              try:
+                  req = urllib.request.Request(
+                      url,
+                      headers={"Accept": "application/json"}
+                  )
+
+                  with urllib.request.urlopen(req, timeout=25) as r:
+                      result["http_status"] = r.status
+                      payload = json.load(r)
+
+                  rows = payload.get(key)
+
+                  result["rows"] = (
+                      len(rows) if isinstance(rows, (list, dict))
+                      else 0
+                  )
+
+                  if isinstance(rows, list) and rows:
+                      result["status"] = "DATA_RETURNED"
+                      result["sample"] = rows[0]
+
+                      if isinstance(rows[0], dict):
+                          result["fields"] = list(rows[0])
+
+                  elif key not in payload:
+                      result["status"] = "SCHEMA_MISMATCH"
+
+                  else:
+                      result["status"] = "EMPTY_DATA"
+
+              except urllib.error.HTTPError as e:
+                  result["status"] = "HTTP_ERROR"
+                  result["http_status"] = e.code
+                  result["error"] = str(e)
+
+              except Exception as e:
+                  result["status"] = "FAILED"
+                  result["error"] = str(e)
+
+              report.append(result)
+
+              print(
+                  name,
+                  result["status"],
+                  result.get("rows", 0),
+                  result.get("error", ""),
+                  flush=True
+              )
+
+          (out / "report.json").write_text(
+              json.dumps(report, indent=2)
+          )
+          PY
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pbpstats-access-report
+          path: pbpstats_audit/
+          retention-days: 14
