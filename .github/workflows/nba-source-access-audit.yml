@@ -1,0 +1,246 @@
+name: NBA LOCKBOX Independent Source Access Audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Independent connectivity and schema checks
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import json, csv, time, urllib.request, urllib.parse, urllib.error
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from concurrent.futures import ThreadPoolExecutor
+
+          DATE='11/25/2026'
+          SEASON='2026-27'
+          BASE='https://stats.nba.com/stats/'
+          NBA_HEADERS={'User-Agent':'Mozilla/5.0 (compatible; NBA-LOCKBOX-Connectivity-Audit/1.0)', 'Accept':'application/json', 'Origin':'https://www.nba.com', 'Referer':'https://www.nba.com/', 'x-nba-stats-origin':'stats','x-nba-stats-token':'true'}
+          COMMON=dict(College='',Conference='',Country='',DateFrom=DATE,DateTo=DATE,Division='',DraftPick='',DraftYear='',Height='',LastNGames=0,LeagueID='00',Location='',Month=0,OpponentTeamID=0,Outcome='',PORound='',PerMode='Totals',PlayerExperience='',PlayerPosition='',Season=SEASON,SeasonSegment='',SeasonType='Regular Season',StarterBench='',TeamID=0,VsConference='',VsDivision='',Weight='')
+          TESTS=[]
+
+          def nba(name, endpoint, params, required=(), mode='table'):
+              TESTS.append((name,BASE+endpoint+'?'+urllib.parse.urlencode(params),mode,required,NBA_HEADERS))
+
+          for kind,fields in [
+              ('Passing',('PLAYER_ID','POTENTIAL_AST','PASSES_MADE')),
+              ('Rebounding',('PLAYER_ID','REB_CHANCES')),
+              ('Possessions',('PLAYER_ID','TOUCHES','TIME_OF_POSS')),
+              ('Drives',('PLAYER_ID','DRIVES')),
+              ('CatchShoot',('PLAYER_ID','CATCH_SHOOT_FGA')),
+              ('PullUpShot',('PLAYER_ID','PULL_UP_FGA')),
+              ('Defense',('PLAYER_ID','DEF_RIM_FGA')),
+              ('SpeedDistance',('PLAYER_ID','DIST_MILES'))
+          ]:
+              nba('nba_tracking_'+kind,'leaguedashptstats',dict(COMMON,GameScope='',PlayerOrTeam='Player',PtMeasureType=kind),fields)
+
+          shot=dict(COMMON,CloseDefDistRange='',DribbleRange='',GameSegment='',GeneralRange='',Period=0,ShotClockRange='',ShotDistRange='',TouchTimeRange='')
+
+          for name, filt in [
+              ('wide_open',{'CloseDefDistRange':'6+ Feet - Wide Open'}),
+              ('dribbles',{'DribbleRange':'0 Dribbles'}),
+              ('shot_clock',{'ShotClockRange':'24-22'}),
+              ('touch_time',{'TouchTimeRange':'Touch < 2 Seconds'})
+          ]:
+              nba('nba_shots_'+name,'leaguedashplayerptshot',dict(shot,**filt),('PLAYER_ID','FGA'))
+
+          nba('nba_defended_shooting','leaguedashptdefend',dict(COMMON,DefenseCategory='Overall',GameSegment='',Period=0,PlayerID=''),('PLAYER_ID','D_FGA'))
+          nba('nba_hustle','leaguehustlestatsplayer',dict(COMMON,GameSegment='',Period=0),('PLAYER_ID','BOX_OUTS','DEFLECTIONS'))
+          nba('nba_matchups','boxscorematchupsv3',dict(GameID='0022600055',StartPeriod=0,EndPeriod=0,StartRange=0,EndRange=0,RangeType=0),mode='matchups')
+          nba('nba_rotation','gamerotation',dict(GameID='0022600055',LeagueID='00'),('PERSON_ID','IN_TIME_REAL'))
+          nba('nba_play_types','synergyplaytypes',dict(LeagueID='00',PerMode='Totals',PlayType='PRBallHandler',PlayerOrTeam='T',SeasonType='Regular Season',SeasonYear=SEASON,TypeGrouping='offensive'),('TEAM_ID','POSS'))
+
+          WEB_HEADERS={'User-Agent':'NBA-LOCKBOX-Connectivity-Audit/1.0','Accept':'application/json,text/html'}
+
+          for name,url,mode in [
+              ('espn_control','https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261125','espn'),
+              ('nba_cdn_schedule','https://cdn.nba.com/static/json/staticData/scheduleLeagueV2.json','schedule'),
+              ('nba_house_public_tracking','https://nbahouse.net/tracking','html'),
+              ('nba_house_player_page','https://nbahouse.net/moussa-diabate','html'),
+              ('pbpstats_public_docs','https://api.pbpstats.com/docs','html'),
+              ('statmuse_public_page','https://www.statmuse.com/nba','html'),
+              ('basketball_reference_public_page','https://www.basketball-reference.com/leagues/NBA_2027.html','html')
+          ]:
+              TESTS.append((name,url,mode,(),WEB_HEADERS))
+
+          OUT=Path('source_access_audit')
+          OUT.mkdir(exist_ok=True)
+
+          def probe(test):
+              name,url,mode,required,headers=test
+              result=dict(
+                  test=name,url=url,mode=mode,
+                  status='UNKNOWN',http_status=None,
+                  rows=None,missing_fields=[],error=None,
+                  checked_at_utc=datetime.now(timezone.utc).isoformat()
+              )
+              t=time.monotonic()
+
+              try:
+                  with urllib.request.urlopen(
+                      urllib.request.Request(url,headers=headers),
+                      timeout=20
+                  ) as response:
+                      result['http_status']=response.status
+                      result['final_url']=response.geturl()
+                      result['content_type']=response.headers.get('Content-Type','')
+                      raw=response.read(8_000_001)
+
+                  if len(raw)>8_000_000:
+                      raise ValueError('Response exceeds audit size cap')
+
+                  if mode=='html':
+                      s=raw.decode('utf-8',errors='replace').lower()
+                      if any(x in s for x in [
+                          '<title>just a moment',
+                          '<title>access denied',
+                          '<title>attention required',
+                          '<title>robot check'
+                      ]):
+                          result['status']='CHALLENGE_OR_DENIAL'
+                      elif '<html' in s or '<!doctype html' in s:
+                          result['status']='HTML_REACHABLE_ONLY'
+                          result['tracking_text_markers']=[
+                              x for x in [
+                                  'potential assists',
+                                  'rebound chances',
+                                  'touches'
+                              ] if x in s
+                          ]
+                      else:
+                          result['status']='UNEXPECTED_RESPONSE'
+
+                  else:
+                      data=json.loads(raw)
+
+                      if mode=='espn':
+                          result['rows']=len(data.get('events',[]))
+                          result['status']='DATA_RETURNED' if result['rows'] else 'EMPTY_DATA'
+
+                      elif mode=='schedule':
+                          result['rows']=sum(
+                              len(x.get('games',[]))
+                              for x in data.get('leagueSchedule',{}).get('gameDates',[])
+                          )
+                          result['status']='DATA_RETURNED' if result['rows'] else 'EMPTY_DATA'
+
+                      elif mode=='matchups':
+                          result['status']='JSON_NEEDS_SCHEMA_VALIDATION'
+                          result['top_level_keys']=list(data) if isinstance(data,dict) else []
+
+                      else:
+                          sets=data.get('resultSets') or data.get('resultSet') or []
+                          if isinstance(sets,dict):
+                              sets=[sets]
+
+                          candidates=[
+                              x for x in sets
+                              if isinstance(x,dict)
+                              and isinstance(x.get('headers'),list)
+                          ]
+
+                          best=max(
+                              candidates,
+                              key=lambda x:(
+                                  len(set(required)&set(x['headers'])),
+                                  len(x.get('rowSet',[]))
+                              ),
+                              default={}
+                          )
+
+                          fields=best.get('headers',[])
+                          rows=best.get('rowSet',[])
+                          result['rows']=len(rows)
+                          result['fields']=fields
+                          result['missing_fields']=sorted(set(required)-set(fields))
+
+                          if not rows:
+                              result['status']='EMPTY_DATA'
+                          elif result['missing_fields']:
+                              result['status']='SCHEMA_MISMATCH'
+                          elif any(len(x)!=len(fields) for x in rows):
+                              result['status']='SCHEMA_MISMATCH'
+                          else:
+                              result['status']='DATA_RETURNED'
+
+                              if 'GP' in fields:
+                                  gp=[r[fields.index('GP')] for r in rows]
+                                  result['max_gp']=max(gp)
+                                  if name!='nba_play_types' and max(gp)>1:
+                                      result['status']='DATE_FILTER_NEEDS_VALIDATION'
+
+              except urllib.error.HTTPError as e:
+                  result['http_status']=e.code
+                  result['status']='HTTP_'+str(e.code)
+                  result['error']=str(e)
+
+              except (TimeoutError,urllib.error.URLError) as e:
+                  result['status']='TIMEOUT' if isinstance(e,TimeoutError) or 'timed out' in str(e).lower() else 'NETWORK_ERROR'
+                  result['error']=str(e)
+
+              except Exception as e:
+                  result['status']='PARSE_OR_OTHER_ERROR'
+                  result['error']=f'{type(e).__name__}: {e}'
+
+              result['elapsed_s']=round(time.monotonic()-t,2)
+
+              print(
+                  name,
+                  result['status'],
+                  result['http_status'],
+                  result['rows'],
+                  result['error'] or '',
+                  flush=True
+              )
+
+              return result
+
+          # Independent checks with bounded concurrency.
+          # No proxies, credentials, retries or recurring schedule.
+          with ThreadPoolExecutor(max_workers=2) as pool:
+              results=list(pool.map(probe,TESTS))
+
+          (OUT/'report.json').write_text(
+              json.dumps({
+                  'target_date':DATE,
+                  'season':SEASON,
+                  'results':results,
+                  'limitations':[
+                      'Connectivity and schema smoke test only, not full game coverage or permission to bulk collect.',
+                      'HTML reachability is not a data/API success.',
+                      'One historical date; fresh data and multiple-day reliability still require validation.',
+                      'A timeout does not establish a permanent access restriction.'
+                  ]
+              },indent=2)
+          )
+
+          cols=[
+              'test','status','http_status','rows',
+              'elapsed_s','missing_fields','error','url'
+          ]
+
+          with (OUT/'report.csv').open('w',newline='') as f:
+              w=csv.DictWriter(
+                  f,fieldnames=cols,extrasaction='ignore'
+              )
+              w.writeheader()
+              w.writerows(results)
+
+          PYTHON
+
+      - name: Upload diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nba-source-access-audit
+          path: source_access_audit/
+          if-no-files-found: error
+          retention-days: 14
