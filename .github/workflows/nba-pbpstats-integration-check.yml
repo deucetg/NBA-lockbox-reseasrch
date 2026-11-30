@@ -1,0 +1,87 @@
+name: NBA LOCKBOX PBP Stats Offline Integration Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Restore existing audit and ESPN backup only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/pbp-audit"
+          mkdir -p "$RUNNER_TEMP/espn-backup"
+
+          gh run download 46490547582 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name pbpstats-advanced-audit-v2 \
+            --dir "$RUNNER_TEMP/pbp-audit"
+
+          gh run download 46420017424 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name nba-lockbox-database \
+            --dir "$RUNNER_TEMP/espn-backup"
+
+          python -m zipfile -c \
+            "$RUNNER_TEMP/pbp-audit.zip" \
+            "$RUNNER_TEMP"/pbp-audit/*.json
+
+      - name: Validate private sidecar without publishing data
+        run: |
+          set -euo pipefail
+
+          python -m py_compile nba_pbpstats_import.py
+
+          python nba_pbpstats_import.py \
+            --audit "$RUNNER_TEMP/pbp-audit.zip" \
+            --espn-db "$RUNNER_TEMP/espn-backup/nba_lockbox.sqlite" \
+            --out "$RUNNER_TEMP/pbp-private"
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = (
+              Path(os.environ['RUNNER_TEMP'])
+              / 'pbp-private/pbpstats_status.json'
+          )
+
+          s = json.loads(path.read_text())
+
+          assert s['matched_games'] == 295
+          assert s['schedule_games'] == 296
+          assert s['counts']['daily_Player'] == 208
+          assert s['counts']['daily_Team'] == 20
+          assert s['counts']['daily_Opponent'] == 20
+
+          print(
+              'Offline integration baseline verified. '
+              'No source API requests or new data artifacts.'
+          )
+          PY
+
+      - name: Remove temporary data
+        if: always()
+        run: |
+          rm -rf \
+            "$RUNNER_TEMP/pbp-audit" \
+            "$RUNNER_TEMP/pbp-audit.zip" \
+            "$RUNNER_TEMP/espn-backup" \
+            "$RUNNER_TEMP/pbp-private"
