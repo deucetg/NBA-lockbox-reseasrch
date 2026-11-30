@@ -1,0 +1,370 @@
+name: NBA LOCKBOX PBP Stats Advanced Audit V2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Test advanced data and daily coverage
+        run: |
+          python3 - <<'PY'
+          import json, time
+          import urllib.request, urllib.parse, urllib.error
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          BASE = 'https://api.pbpstats.com'
+          COMMON = {
+              'Season': '2026-27',
+              'SeasonType': 'Regular Season'
+          }
+
+          TARGET = '2026-11-29'
+          WAS = '1610612764'
+
+          OUT = Path('pbpstats_v2')
+          OUT.mkdir(exist_ok=True)
+          REPORT = []
+
+          def probe(name, endpoint, params, key, required=()):
+              url = BASE + endpoint + '?' + urllib.parse.urlencode(params)
+
+              r = dict(
+                  test=name,
+                  url=url,
+                  checked_at=datetime.now(timezone.utc).isoformat()
+              )
+
+              data = None
+
+              try:
+                  req = urllib.request.Request(
+                      url,
+                      headers={'Accept': 'application/json'}
+                  )
+
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      r['http_status'] = response.status
+                      data = json.load(response)
+
+                  value = data.get(key) if isinstance(data, dict) else None
+
+                  r['rows'] = (
+                      len(value)
+                      if isinstance(value, (list, dict))
+                      else 0
+                  )
+
+                  r['status'] = (
+                      'EMPTY_OR_MISSING'
+                      if not value
+                      else 'SCHEMA_NEEDS_REVIEW'
+                  )
+
+                  if isinstance(value, list) and value and isinstance(value[0], dict):
+                      r['fields'] = sorted(value[0])
+                      r['missing_fields'] = sorted(
+                          set(required) - set(value[0])
+                      )
+
+                      r['status'] = (
+                          'DATA_RETURNED'
+                          if not r['missing_fields']
+                          else 'SCHEMA_MISMATCH'
+                      )
+
+                  elif isinstance(value, dict) and value:
+                      r['top_keys'] = list(value)[:20]
+                      r['status'] = 'NESTED_DATA_REVIEW'
+
+                  (OUT / (name + '.json')).write_text(
+                      json.dumps(data, indent=2)
+                  )
+
+              except urllib.error.HTTPError as e:
+                  r.update(
+                      status='HTTP_ERROR',
+                      http_status=e.code,
+                      error=str(e)
+                  )
+
+              except Exception as e:
+                  r.update(
+                      status='FAILED',
+                      error=f'{type(e).__name__}: {e}'
+                  )
+
+              REPORT.append(r)
+
+              print(
+                  name,
+                  r['status'],
+                  r.get('rows', 0),
+                  r.get('error', ''),
+                  flush=True
+              )
+
+              time.sleep(1)
+
+              return data if isinstance(data, dict) else {}
+
+          # Discover actual game IDs rather than guessing.
+
+          games = probe(
+              'schedule',
+              '/get-games/nba',
+              COMMON,
+              'results',
+              ('GameId', 'Date')
+          )
+
+          rows = games.get('results', [])
+
+          rows = [
+              g for g in rows
+              if isinstance(g, dict)
+              and g.get('GameId')
+              and g.get('Date')
+          ]
+
+          days = sorted({
+              str(g['Date'])[:10] for g in rows
+          })
+
+          today_games = [
+              g for g in rows
+              if str(g['Date'])[:10] == TARGET
+          ]
+
+          was_games = [
+              g for g in rows
+              if WAS in (
+                  str(g.get('HomeTeamId')),
+                  str(g.get('AwayTeamId'))
+              )
+          ]
+
+          was_games.sort(key=lambda g: str(g['Date']))
+
+          selected = today_games[:1] + was_games[-1:]
+
+          selected = list({
+              str(g['GameId']): g
+              for g in selected
+          }.values())
+
+          # Individual-game player and lineup intelligence.
+
+          for g in selected:
+              gid = str(g['GameId'])
+
+              for kind in ('Player', 'Lineup', 'LineupOpponent'):
+                  probe(
+                      'game_' + gid + '_' + kind,
+                      '/get-game-stats',
+                      {'GameId': gid, 'Type': kind},
+                      'stats'
+                  )
+
+          # Test daily incremental data collection.
+
+          date_params = dict(
+              COMMON,
+              FromDate=TARGET,
+              ToDate=TARGET
+          )
+
+          for kind in ('Player', 'Team', 'Opponent'):
+              probe(
+                  'daily_' + kind,
+                  '/get-totals/nba',
+                  dict(date_params, Type=kind),
+                  'multi_row_table_data',
+                  ('EntityId', 'GamesPlayed', 'Points')
+              )
+
+          # Washington offensive and defensive game logs.
+
+          for kind in ('Team', 'Opponent'):
+              probe(
+                  'was_logs_' + kind,
+                  '/get-game-logs/nba',
+                  dict(COMMON, EntityId=WAS, EntityType=kind),
+                  'multi_row_table_data'
+              )
+
+          # Discover actual lineup and player IDs.
+
+          lineups = probe(
+              'was_lineups',
+              '/get-totals/nba',
+              dict(COMMON, Type='Lineup', TeamId=WAS),
+              'multi_row_table_data',
+              ('EntityId', 'OffPoss', 'DefPoss')
+          )
+
+          candidates = [
+              x for x in lineups.get('multi_row_table_data', [])
+              if isinstance(x, dict)
+              and len(str(x.get('EntityId', '')).split('-')) == 5
+          ]
+
+          if candidates:
+              lineup = max(
+                  candidates,
+                  key=lambda x: float(x.get('SecondsPlayed') or 0)
+              )
+
+              lid = str(lineup['EntityId'])
+
+              probe(
+                  'lineup_opponents',
+                  '/get-lineup-opponent-summary/nba',
+                  dict(COMMON, LineupId=lid, TeamId=WAS),
+                  'results'
+              )
+
+              pid = lid.split('-')[0]
+
+              probe(
+                  'player_on_off',
+                  '/get-on-off/nba/player',
+                  dict(COMMON, TeamId=WAS, PlayerId=pid),
+                  'results'
+              )
+
+          # Assist recipient and facilitator relationships.
+
+          probe(
+              'assist_combinations',
+              '/get-assist-combo-summary/nba',
+              COMMON,
+              'results'
+          )
+
+          # Retry possession data with a smaller query.
+
+          if was_games:
+              date = str(was_games[-1]['Date'])[:10]
+
+              probe(
+                  'was_possessions_small',
+                  '/get-possessions/nba',
+                  dict(
+                      COMMON,
+                      TeamId=WAS,
+                      OffDef='Defense',
+                      StartType='All',
+                      Period='4',
+                      FromDate=date,
+                      ToDate=date
+                  ),
+                  'possessions'
+              )
+
+          # Validate date-filtered results against game schedule.
+
+          validation = {
+              'target_date': TARGET,
+              'schedule_game_count': len(rows),
+              'latest_schedule_date': max(days, default=None),
+              'target_game_count': len(today_games),
+              'selected_games': selected,
+              'daily_checks': {}
+          }
+
+          expected = {}
+
+          for g in today_games:
+              for side in ('Home', 'Away'):
+                  expected[str(g.get(side + 'TeamId'))] = g.get(
+                      side + 'Points'
+                  )
+
+          for kind in ('Player', 'Team', 'Opponent'):
+              f = OUT / ('daily_' + kind + '.json')
+
+              if not f.exists():
+                  continue
+
+              raw = json.loads(f.read_text())
+              rr = raw.get('multi_row_table_data', [])
+
+              if not isinstance(rr, list):
+                  continue
+
+              rr = [x for x in rr if isinstance(x, dict)]
+
+              teams = {
+                  str(
+                      x.get('TeamId') or
+                      (x.get('EntityId') if kind != 'Player' else '')
+                  )
+                  for x in rr
+              }
+
+              gp = [x.get('GamesPlayed') for x in rr]
+
+              check = {
+                  'rows': len(rr),
+                  'max_games_played': max(
+                      (float(x) for x in gp if x is not None),
+                      default=None
+                  ),
+                  'missing_expected_teams': sorted(set(expected) - teams),
+                  'unexpected_teams': sorted(teams - set(expected))
+              }
+
+              if kind == 'Team':
+                  check['point_mismatches'] = [
+                      {
+                          'team': str(x.get('TeamId') or x.get('EntityId')),
+                          'returned': x.get('Points'),
+                          'expected': expected.get(
+                              str(x.get('TeamId') or x.get('EntityId'))
+                          )
+                      }
+                      for x in rr
+                      if x.get('Points') != expected.get(
+                          str(x.get('TeamId') or x.get('EntityId'))
+                      )
+                  ]
+
+              validation['daily_checks'][kind] = check
+
+          (OUT / 'report.json').write_text(
+              json.dumps({
+                  'tests': REPORT,
+                  'validation': validation,
+                  'limitations': [
+                      'One-day smoke test, not season-wide validation.',
+                      'Nested game and on/off payloads require reconciliation.',
+                      'Possession date filters require verification.',
+                      'No paid services or production writes.',
+                      'Confirm permitted ongoing use before automation.'
+                  ]
+              }, indent=2)
+          )
+
+          print(
+              'VALIDATION',
+              json.dumps(validation),
+              flush=True
+          )
+          PY
+
+      - name: Upload diagnostic payloads
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pbpstats-advanced-audit-v2
+          path: pbpstats_v2/
+          retention-days: 14
+          if-no-files-found: error
