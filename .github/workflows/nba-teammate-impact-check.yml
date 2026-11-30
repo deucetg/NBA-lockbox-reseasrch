@@ -1,0 +1,147 @@
+name: NBA LOCKBOX Teammate Impact Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Restore audit and ESPN baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/teammate/audit"
+          mkdir -p "$RUNNER_TEMP/teammate/espn"
+
+          cd "$RUNNER_TEMP/teammate"
+
+          gh run download 46490547582 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name pbpstats-advanced-audit-v2 \
+            --dir audit
+
+          gh run download 46420017424 \
+            --repo "$GITHUB_REPOSITORY" \
+            --name nba-lockbox-database \
+            --dir espn
+
+          python -m zipfile -c audit.zip audit/*.json
+
+      - name: Build offline research and verify teammate splits
+        run: |
+          set -euo pipefail
+
+          T="$RUNNER_TEMP/teammate"
+
+          python -m py_compile nba_teammate_impact.py
+
+          python nba_pbpstats_import.py \
+            --audit "$T/audit.zip" \
+            --espn-db "$T/espn/nba_lockbox.sqlite" \
+            --out "$T/pbp"
+
+          python nba_defensive_vulnerability.py \
+            --espn-db "$T/espn/nba_lockbox.sqlite" \
+            --sidecar "$T/pbp/pbpstats_sidecar.sqlite" \
+            --out "$T/defense" \
+            --as-of 20261129
+
+          python nba_teammate_impact.py \
+            --espn-db "$T/espn/nba_lockbox.sqlite" \
+            --verified "$T/defense/defense_game_logs.csv" \
+            --audit "$T/audit.zip" \
+            --out "$T/impact" \
+            --as-of 20261129
+
+          python - <<'PY'
+          import csv, json, os
+          from pathlib import Path
+
+          p = (
+              Path(os.environ['RUNNER_TEMP'])
+              / 'teammate/impact'
+          )
+
+          s = json.loads(
+              (p / 'teammate_status.json').read_text()
+          )
+
+          expected = dict(
+              teams=30,
+              verified_team_games=568,
+              game_split_rows=19460,
+              supported_rows=3026,
+              court_rows=1139,
+              court_metrics=67,
+              court_supported_rows=536
+          )
+
+          for k, v in expected.items():
+              assert s[k] == v, (k, s[k], v)
+
+          with (p / 'teammate_game_splits.csv').open() as f:
+
+              for r in csv.DictReader(f):
+
+                  assert (
+                      int(r['with_games'])
+                      + int(r['without_games'])
+                      + int(r['unknown_games'])
+                      == int(r['window_n'])
+                  )
+
+                  if r['evidence'] == 'SUPPORTED_DESCRIPTIVE':
+
+                      assert min(
+                          int(r['with_games']),
+                          int(r['without_games'])
+                      ) >= 3
+
+                      assert min(
+                          float(r['with_minutes']),
+                          float(r['without_minutes'])
+                      ) >= 60
+
+          with (p / 'teammate_court_onoff.csv').open() as f:
+
+              for r in csv.DictReader(f):
+
+                  if r['evidence'] == 'MINUTES_SCREEN_PASS':
+
+                      assert min(
+                          float(r['minutes_on']),
+                          float(r['minutes_off'])
+                      ) >= 60
+
+                  if (
+                      not float(r['minutes_on'])
+                      or not float(r['minutes_off'])
+                  ):
+
+                      assert r['off_minus_on'] == ''
+
+          print(
+              'Teammate Impact baseline verified. '
+              'No new API requests or data uploads.'
+          )
+          PY
+
+      - name: Clean up temporary data
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/teammate"
+
