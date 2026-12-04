@@ -1,13 +1,13 @@
 {
-  "generated_at_utc": "2026-12-03T16:35:36.384444+00:00",
-  "latest_evaluated_date": "20261202",
+  "generated_at_utc": "2026-12-04T15:19:36.746255+00:00",
+  "latest_evaluated_date": "20261203",
   "earliest_evaluated_date": "20261029",
   "input": "research_exports/player_last20.csv",
-  "eligible_player_games": 4623,
-  "signal_evaluations": 22776,
+  "eligible_player_games": 4660,
+  "signal_evaluations": 22979,
   "summary_groups": 60,
   "perfect_L5_misses": 1574,
-  "perfect_L5_misses_with_20pct_minutes_drop": 536,
+  "perfect_L5_misses_with_20pct_minutes_drop": 531,
   "markets": [
     "PTS",
     "REB",
