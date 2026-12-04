@@ -1,7 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401910086,2026-12-04T00:30Z,14,27,Miami Heat,Washington Wizards,STATUS_SCHEDULED,ESPN scoreboard
-401910087,2026-12-04T01:00Z,4,5,Chicago Bulls,Cleveland Cavaliers,STATUS_SCHEDULED,ESPN scoreboard
-401910089,2026-12-04T03:00Z,22,26,Portland Trail Blazers,Utah Jazz,STATUS_SCHEDULED,ESPN scoreboard
 401909450,2026-12-05T00:00Z,1,20,Atlanta Hawks,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
 401909451,2026-12-05T02:30Z,6,24,Dallas Mavericks,San Antonio Spurs,STATUS_SCHEDULED,ESPN scoreboard
 401909452,2026-12-06T00:30Z,8,2,Detroit Pistons,Boston Celtics,STATUS_SCHEDULED,ESPN scoreboard
@@ -19,3 +16,14 @@ game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,ev
 401937106,2026-12-08T01:00Z,3,9,New Orleans Pelicans,Golden State Warriors,STATUS_SCHEDULED,ESPN scoreboard
 401937079,2026-12-08T05:00Z,-1,-2,TBD,TBD,STATUS_SCHEDULED,ESPN scoreboard
 401937080,2026-12-08T05:00Z,-1,-2,TBD,TBD,STATUS_SCHEDULED,ESPN scoreboard
+401937107,2026-12-11T00:00Z,30,18,Charlotte Hornets,New York Knicks,STATUS_SCHEDULED,ESPN scoreboard
+401937108,2026-12-11T00:00Z,19,4,Orlando Magic,Chicago Bulls,STATUS_SCHEDULED,ESPN scoreboard
+401937109,2026-12-11T00:00Z,27,11,Washington Wizards,Indiana Pacers,STATUS_SCHEDULED,ESPN scoreboard
+401937110,2026-12-11T00:30Z,17,3,Brooklyn Nets,New Orleans Pelicans,STATUS_SCHEDULED,ESPN scoreboard
+401937111,2026-12-11T00:30Z,14,5,Miami Heat,Cleveland Cavaliers,STATUS_SCHEDULED,ESPN scoreboard
+401937112,2026-12-11T01:00Z,15,28,Milwaukee Bucks,Toronto Raptors,STATUS_SCHEDULED,ESPN scoreboard
+401937113,2026-12-11T02:00Z,21,25,Phoenix Suns,Oklahoma City Thunder,STATUS_SCHEDULED,ESPN scoreboard
+401937114,2026-12-11T03:00Z,9,7,Golden State Warriors,Denver Nuggets,STATUS_SCHEDULED,ESPN scoreboard
+401937115,2026-12-11T03:00Z,13,26,Los Angeles Lakers,Utah Jazz,STATUS_SCHEDULED,ESPN scoreboard
+401937116,2026-12-11T03:00Z,23,16,Sacramento Kings,Minnesota Timberwolves,STATUS_SCHEDULED,ESPN scoreboard
+401937117,2026-12-11T03:30Z,12,10,LA Clippers,Houston Rockets,STATUS_SCHEDULED,ESPN scoreboard
