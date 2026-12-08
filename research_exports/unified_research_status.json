@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-12-07T14:00:42.310757+00:00",
+  "generated_at_utc": "2026-12-08T13:56:06.170343+00:00",
   "validated_team_windows": 150,
   "team_windows_checked": 150,
-  "equal_scoring_verified": 1,
+  "equal_scoring_verified": 2,
   "incomplete_or_unavailable": 0,
   "mismatches": 0,
-  "player_research_rows": 2455,
+  "player_research_rows": 2460,
   "note": "No opponent mapping or official defensive ratings inferred. Historical research only."
 }
