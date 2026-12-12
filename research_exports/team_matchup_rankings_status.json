@@ -1,12 +1,12 @@
 {
-  "generated_at_utc": "2026-12-11T06:09:41.094061+00:00",
+  "generated_at_utc": "2026-12-12T06:09:12.842191+00:00",
   "season": "2026-27",
   "input_rows": 150,
   "complete_rows": 150,
-  "identical_scoring_rows": 1,
+  "identical_scoring_rows": 3,
   "systemic_scoring_issue": false,
   "ranking_rows": 1350,
-  "audit_flags": 1,
+  "audit_flags": 3,
   "notes": [
     "Ranks opponent box-score allowances, not player-specific odds.",
     "Official pace and defensive schemes are not available.",
