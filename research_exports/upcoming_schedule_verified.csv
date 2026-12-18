@@ -1,7 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401910130,2026-12-18T00:00Z,11,22,Indiana Pacers,Portland Trail Blazers,STATUS_SCHEDULED,ESPN scoreboard
-401910131,2026-12-18T00:00Z,20,6,Philadelphia 76ers,Dallas Mavericks,STATUS_SCHEDULED,ESPN scoreboard
-401910132,2026-12-18T02:00Z,7,1,Denver Nuggets,Atlanta Hawks,STATUS_SCHEDULED,ESPN scoreboard
 401910133,2026-12-19T00:00Z,30,25,Charlotte Hornets,Oklahoma City Thunder,STATUS_SCHEDULED,ESPN scoreboard
 401910135,2026-12-19T00:00Z,27,18,Washington Wizards,New York Knicks,STATUS_SCHEDULED,ESPN scoreboard
 401910139,2026-12-19T00:00Z,28,9,Toronto Raptors,Golden State Warriors,STATUS_SCHEDULED,ESPN scoreboard
