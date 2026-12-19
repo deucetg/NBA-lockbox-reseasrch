@@ -1,16 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401910133,2026-12-19T00:00Z,30,25,Charlotte Hornets,Oklahoma City Thunder,STATUS_SCHEDULED,ESPN scoreboard
-401910135,2026-12-19T00:00Z,27,18,Washington Wizards,New York Knicks,STATUS_SCHEDULED,ESPN scoreboard
-401910139,2026-12-19T00:00Z,28,9,Toronto Raptors,Golden State Warriors,STATUS_SCHEDULED,ESPN scoreboard
-401910136,2026-12-19T00:30Z,2,26,Boston Celtics,Utah Jazz,STATUS_SCHEDULED,ESPN scoreboard
-401910137,2026-12-19T00:30Z,17,19,Brooklyn Nets,Orlando Magic,STATUS_SCHEDULED,ESPN scoreboard
-401910138,2026-12-19T00:30Z,8,5,Detroit Pistons,Cleveland Cavaliers,STATUS_SCHEDULED,ESPN scoreboard
-401910134,2026-12-19T01:00Z,14,12,Miami Heat,LA Clippers,STATUS_SCHEDULED,ESPN scoreboard
-401910140,2026-12-19T01:00Z,29,10,Memphis Grizzlies,Houston Rockets,STATUS_SCHEDULED,ESPN scoreboard
-401910141,2026-12-19T01:00Z,15,21,Milwaukee Bucks,Phoenix Suns,STATUS_SCHEDULED,ESPN scoreboard
-401910142,2026-12-19T01:00Z,16,13,Minnesota Timberwolves,Los Angeles Lakers,STATUS_SCHEDULED,ESPN scoreboard
-401910143,2026-12-19T01:00Z,3,23,New Orleans Pelicans,Sacramento Kings,STATUS_SCHEDULED,ESPN scoreboard
-401910144,2026-12-19T01:00Z,24,4,San Antonio Spurs,Chicago Bulls,STATUS_SCHEDULED,ESPN scoreboard
 401910145,2026-12-19T23:00Z,30,22,Charlotte Hornets,Portland Trail Blazers,STATUS_SCHEDULED,ESPN scoreboard
 401910146,2026-12-20T00:00Z,1,19,Atlanta Hawks,Orlando Magic,STATUS_SCHEDULED,ESPN scoreboard
 401910147,2026-12-20T01:00Z,6,4,Dallas Mavericks,Chicago Bulls,STATUS_SCHEDULED,ESPN scoreboard
@@ -53,3 +41,8 @@ game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,ev
 401910184,2026-12-24T03:00Z,13,7,Los Angeles Lakers,Denver Nuggets,STATUS_SCHEDULED,ESPN scoreboard
 401910185,2026-12-24T03:00Z,23,6,Sacramento Kings,Dallas Mavericks,STATUS_SCHEDULED,ESPN scoreboard
 401910186,2026-12-24T03:30Z,12,9,LA Clippers,Golden State Warriors,STATUS_SCHEDULED,ESPN scoreboard
+401909097,2026-12-25T17:00Z,18,24,New York Knicks,San Antonio Spurs,STATUS_SCHEDULED,ESPN scoreboard
+401909098,2026-12-25T19:30Z,2,14,Boston Celtics,Miami Heat,STATUS_SCHEDULED,ESPN scoreboard
+401909099,2026-12-25T22:00Z,13,20,Los Angeles Lakers,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
+401909100,2026-12-26T01:00Z,16,25,Minnesota Timberwolves,Oklahoma City Thunder,STATUS_SCHEDULED,ESPN scoreboard
+401909101,2026-12-26T03:30Z,9,7,Golden State Warriors,Denver Nuggets,STATUS_SCHEDULED,ESPN scoreboard

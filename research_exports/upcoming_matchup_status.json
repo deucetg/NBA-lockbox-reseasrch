@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-12-18T17:53:20.132424+00:00",
+  "generated_at_utc": "2026-12-19T17:17:22.186638+00:00",
   "source": "ESPN scoreboard",
   "days_checked": 7,
-  "upcoming_games": 54,
-  "player_matchup_rows": 9000,
-  "defensive_context_rows": 9000,
+  "upcoming_games": 47,
+  "player_matchup_rows": 7810,
+  "defensive_context_rows": 7810,
   "schedule_issues": 0,
   "warnings": [
     "Scheduled opponent is verified, player participation is not.",
