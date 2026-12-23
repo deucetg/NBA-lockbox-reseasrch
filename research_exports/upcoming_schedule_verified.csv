@@ -1,7 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401910169,2026-12-23T00:00Z,27,28,Washington Wizards,Toronto Raptors,STATUS_SCHEDULED,ESPN scoreboard
-401910170,2026-12-23T01:00Z,25,8,Oklahoma City Thunder,Detroit Pistons,STATUS_SCHEDULED,ESPN scoreboard
-401910171,2026-12-23T03:30Z,9,6,Golden State Warriors,Dallas Mavericks,STATUS_SCHEDULED,ESPN scoreboard
 401910172,2026-12-24T00:00Z,1,8,Atlanta Hawks,Detroit Pistons,STATUS_SCHEDULED,ESPN scoreboard
 401910173,2026-12-24T00:00Z,19,30,Orlando Magic,Charlotte Hornets,STATUS_SCHEDULED,ESPN scoreboard
 401910174,2026-12-24T00:00Z,27,5,Washington Wizards,Cleveland Cavaliers,STATUS_SCHEDULED,ESPN scoreboard
@@ -46,3 +43,12 @@ game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,ev
 401910208,2026-12-29T01:00Z,2,5,Boston Celtics,Cleveland Cavaliers,STATUS_SCHEDULED,ESPN scoreboard
 401910209,2026-12-29T02:00Z,21,9,Phoenix Suns,Golden State Warriors,STATUS_SCHEDULED,ESPN scoreboard
 401910210,2026-12-29T03:30Z,7,16,Denver Nuggets,Minnesota Timberwolves,STATUS_SCHEDULED,ESPN scoreboard
+401910211,2026-12-30T00:00Z,1,4,Atlanta Hawks,Chicago Bulls,STATUS_SCHEDULED,ESPN scoreboard
+401910212,2026-12-30T00:00Z,30,19,Charlotte Hornets,Orlando Magic,STATUS_SCHEDULED,ESPN scoreboard
+401910213,2026-12-30T00:00Z,11,12,Indiana Pacers,LA Clippers,STATUS_SCHEDULED,ESPN scoreboard
+401910214,2026-12-30T01:00Z,6,14,Dallas Mavericks,Miami Heat,STATUS_SCHEDULED,ESPN scoreboard
+401910215,2026-12-30T01:00Z,29,24,Memphis Grizzlies,San Antonio Spurs,STATUS_SCHEDULED,ESPN scoreboard
+401910216,2026-12-30T01:00Z,25,15,Oklahoma City Thunder,Milwaukee Bucks,STATUS_SCHEDULED,ESPN scoreboard
+401910217,2026-12-30T03:00Z,22,17,Portland Trail Blazers,Brooklyn Nets,STATUS_SCHEDULED,ESPN scoreboard
+401910218,2026-12-30T03:00Z,23,20,Sacramento Kings,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
+401910219,2026-12-30T03:30Z,13,10,Los Angeles Lakers,Houston Rockets,STATUS_SCHEDULED,ESPN scoreboard
