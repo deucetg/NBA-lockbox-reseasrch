@@ -1,9 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401909097,2026-12-25T17:00Z,18,24,New York Knicks,San Antonio Spurs,STATUS_IN_PROGRESS,ESPN scoreboard
-401909098,2026-12-25T19:30Z,2,14,Boston Celtics,Miami Heat,STATUS_SCHEDULED,ESPN scoreboard
-401909099,2026-12-25T22:00Z,13,20,Los Angeles Lakers,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
-401909100,2026-12-26T01:00Z,16,25,Minnesota Timberwolves,Oklahoma City Thunder,STATUS_SCHEDULED,ESPN scoreboard
-401909101,2026-12-26T03:30Z,9,7,Golden State Warriors,Denver Nuggets,STATUS_SCHEDULED,ESPN scoreboard
 401910187,2026-12-26T18:00Z,27,22,Washington Wizards,Portland Trail Blazers,STATUS_SCHEDULED,ESPN scoreboard
 401910188,2026-12-26T20:30Z,1,30,Atlanta Hawks,Charlotte Hornets,STATUS_SCHEDULED,ESPN scoreboard
 401910189,2026-12-26T22:00Z,26,11,Utah Jazz,Indiana Pacers,STATUS_SCHEDULED,ESPN scoreboard
@@ -52,3 +47,9 @@ game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,ev
 401910232,2027-01-01T01:00Z,3,13,New Orleans Pelicans,Los Angeles Lakers,STATUS_SCHEDULED,ESPN scoreboard
 401910233,2027-01-01T01:00Z,25,14,Oklahoma City Thunder,Miami Heat,STATUS_SCHEDULED,ESPN scoreboard
 401910234,2027-01-01T02:00Z,21,18,Phoenix Suns,New York Knicks,STATUS_SCHEDULED,ESPN scoreboard
+401910235,2027-01-01T22:00Z,27,24,Washington Wizards,San Antonio Spurs,STATUS_SCHEDULED,ESPN scoreboard
+401910236,2027-01-02T00:30Z,8,19,Detroit Pistons,Orlando Magic,STATUS_SCHEDULED,ESPN scoreboard
+401910237,2027-01-02T00:30Z,28,12,Toronto Raptors,LA Clippers,STATUS_SCHEDULED,ESPN scoreboard
+401910238,2027-01-02T01:00Z,15,20,Milwaukee Bucks,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
+401910239,2027-01-02T01:30Z,10,6,Houston Rockets,Dallas Mavericks,STATUS_SCHEDULED,ESPN scoreboard
+401910240,2027-01-02T02:30Z,26,2,Utah Jazz,Boston Celtics,STATUS_SCHEDULED,ESPN scoreboard
