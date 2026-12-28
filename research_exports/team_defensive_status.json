@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-12-27T18:14:11.558431+00:00",
+  "generated_at_utc": "2026-12-28T22:59:03.267816+00:00",
   "season": "2026-27",
-  "latest_game_date": "20261226",
+  "latest_game_date": "20261227",
   "eligible_teams": 30,
-  "eligible_games": 466,
+  "eligible_games": 478,
   "excluded_games": 0,
   "dashboard_rows": 150,
   "notes": [
