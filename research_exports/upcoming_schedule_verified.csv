@@ -1,13 +1,4 @@
 game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,event_status,source
-401910211,2026-12-30T00:00Z,1,4,Atlanta Hawks,Chicago Bulls,STATUS_SCHEDULED,ESPN scoreboard
-401910212,2026-12-30T00:00Z,30,19,Charlotte Hornets,Orlando Magic,STATUS_SCHEDULED,ESPN scoreboard
-401910213,2026-12-30T00:00Z,11,12,Indiana Pacers,LA Clippers,STATUS_SCHEDULED,ESPN scoreboard
-401910214,2026-12-30T01:00Z,6,14,Dallas Mavericks,Miami Heat,STATUS_SCHEDULED,ESPN scoreboard
-401910215,2026-12-30T01:00Z,29,24,Memphis Grizzlies,San Antonio Spurs,STATUS_SCHEDULED,ESPN scoreboard
-401910216,2026-12-30T01:00Z,25,15,Oklahoma City Thunder,Milwaukee Bucks,STATUS_SCHEDULED,ESPN scoreboard
-401910217,2026-12-30T03:00Z,22,17,Portland Trail Blazers,Brooklyn Nets,STATUS_SCHEDULED,ESPN scoreboard
-401910218,2026-12-30T03:00Z,23,20,Sacramento Kings,Philadelphia 76ers,STATUS_SCHEDULED,ESPN scoreboard
-401910219,2026-12-30T03:30Z,13,10,Los Angeles Lakers,Houston Rockets,STATUS_SCHEDULED,ESPN scoreboard
 401910220,2026-12-31T00:00Z,8,3,Detroit Pistons,New Orleans Pelicans,STATUS_SCHEDULED,ESPN scoreboard
 401910221,2026-12-31T00:30Z,28,27,Toronto Raptors,Washington Wizards,STATUS_SCHEDULED,ESPN scoreboard
 401910222,2026-12-31T01:00Z,4,2,Chicago Bulls,Boston Celtics,STATUS_SCHEDULED,ESPN scoreboard
@@ -53,3 +44,12 @@ game_id,scheduled_utc,home_team_id,away_team_id,home_team_name,away_team_name,ev
 401910262,2027-01-05T02:00Z,21,2,Phoenix Suns,Boston Celtics,STATUS_SCHEDULED,ESPN scoreboard
 401910263,2027-01-05T02:00Z,26,17,Utah Jazz,Brooklyn Nets,STATUS_SCHEDULED,ESPN scoreboard
 401910264,2027-01-05T03:00Z,22,18,Portland Trail Blazers,New York Knicks,STATUS_SCHEDULED,ESPN scoreboard
+401910265,2027-01-06T00:00Z,30,1,Charlotte Hornets,Atlanta Hawks,STATUS_SCHEDULED,ESPN scoreboard
+401910266,2027-01-06T00:00Z,5,28,Cleveland Cavaliers,Toronto Raptors,STATUS_SCHEDULED,ESPN scoreboard
+401910267,2027-01-06T00:00Z,19,12,Orlando Magic,LA Clippers,STATUS_SCHEDULED,ESPN scoreboard
+401910268,2027-01-06T00:00Z,27,13,Washington Wizards,Los Angeles Lakers,STATUS_SCHEDULED,ESPN scoreboard
+401910269,2027-01-06T00:30Z,14,29,Miami Heat,Memphis Grizzlies,STATUS_SCHEDULED,ESPN scoreboard
+401910270,2027-01-06T01:00Z,4,15,Chicago Bulls,Milwaukee Bucks,STATUS_SCHEDULED,ESPN scoreboard
+401910271,2027-01-06T01:00Z,10,16,Houston Rockets,Minnesota Timberwolves,STATUS_SCHEDULED,ESPN scoreboard
+401910272,2027-01-06T03:00Z,7,21,Denver Nuggets,Phoenix Suns,STATUS_SCHEDULED,ESPN scoreboard
+401910273,2027-01-06T03:00Z,23,8,Sacramento Kings,Detroit Pistons,STATUS_SCHEDULED,ESPN scoreboard
